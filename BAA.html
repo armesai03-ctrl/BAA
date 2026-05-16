@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <title>Barcode to Image Copy</title>
+    
+    <!-- ນຳເຂົ້າ Font ແລະ Library ສຳລັບແປງ HTML ເປັນຮູບ -->
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+39&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body { font-family: 'Phetsarath OT', sans-serif; text-align: center; padding: 30px; background-color: #f4f7f6; }
+        .box { background: white; padding: 30px; display: inline-block; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        /* ເຂດທີ່ຈະຖືກແປງເປັນຮູບ (ໃສ່ Background ສີຂາວເພື່ອໃຫ້ຮູບບໍ່ໂປ່ງໃສ) */
+        #barcode-area { 
+            padding: 20px; 
+            background: white; 
+            display: inline-block;
+        }
+
+        #barcode-output {
+            font-family: "Libre Barcode 39", system-ui;
+            font-size: 80px;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        #text-label { font-size: 20px; font-weight: bold; margin-top: 5px; }
+        input { padding: 12px; width: 280px; font-size: 16px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 20px; }
+        
+        .btn-copy { 
+            padding: 12px 25px; 
+            font-size: 16px; 
+            background-color: #ff5722; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-copy:hover { background-color: #e64a19; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>ເຄື່ອງສ້າງບາໂຄດເປັນຮູບພາບ</h2>
+        <input type="text" id="userInput" placeholder="ພິມລະຫັດຢູ່ນີ້..." oninput="generate()">
+        <br>
+        
+        <!-- ສ່ວນນີ້ຈະຖືກ Capture ເປັນຮູບ -->
+        <div id="barcode-area">
+            <div id="barcode-output"></div>
+            <div id="text-label"></div>
+        </div>
+        <br><br>
+
+        <button class="btn-copy" onclick="copyAsImage()">ຄັດລອກເປັນຮູບພາບ</button>
+        <p id="status" style="color: green; margin-top: 10px;"></p>
+    </div>
+
+    <script>
+        function generate() {
+            const val = document.getElementById('userInput').value.trim();
+            const output = document.getElementById('barcode-output');
+            const label = document.getElementById('text-label');
+
+            if (val === "") {
+                output.textContent = "";
+                label.textContent = "";
+                return;
+            }
+            output.textContent = "" + val + "";
+            label.textContent = val;
+        }
+
+        async function copyAsImage() {
+            const area = document.getElementById('barcode-area');
+            const status = document.getElementById('status');
+            
+            // 1. ປ່ຽນ HTML ໃຫ້ເປັນ Canvas
+            const canvas = await html2canvas(area);
+            
+            // 2. ປ່ຽນ Canvas ໃຫ້ເປັນ Blob (ຂໍ້ມູນຮູບພາບ)
+            canvas.toBlob(async (blob) => {
+                try {
+                    // 3. ຄັດລອກ Blob ເຂົ້າ Clipboard
+                    const data = [new ClipboardItem({ "image/png": blob })];
+                    await navigator.clipboard.write(data);
+                    
+                    status.textContent = "✓ ຄັດລອກເປັນຮູບພາບສຳເລັດແລ້ວ!";
+                    setTimeout(() => status.textContent = "", 3000);
+                } catch (err) {
+                    console.error(err);
+                    alert("Browser ຂອງທ່ານບໍ່ຮອງຮັບການຄັດລອກຮູບພາບໂດຍກົງ");
+                }
+            }, "image/png");
+        }
+    </script>
+
+</body>
+</html>
